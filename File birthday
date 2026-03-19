@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Surprise 💖</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: sans-serif;
+    }
+
+    body {
+      background: #fdf2f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+    }
+
+    /* Kotak utama PERSIGI */
+    .container {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      width: 260px;
+      height: 320px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .page.active {
+      display: block;
+      opacity: 1;
+    }
+
+    h1 {
+      color: #d6336c;
+      font-size: 1.5em;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      color: #d6336c;
+      font-size: 1.2em;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #555;
+      font-size: 0.7em;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .btn {
+      background: #e83e8c;
+      color: white;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 15px;
+      font-size: 0.7em;
+      cursor: pointer;
+      margin-top: 5px;
+      transition: background 0.3s;
+    }
+    .btn:hover {
+      background: #d6336c;
+    }
+
+    /* Game Memory */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 10px auto;
+      width: 180px;
+      height: 120px;
+    }
+
+    .memory-card {
+      background: #e83e8c;
+      color: white;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d6336c;
+    }
+
+    .memory-card.flipped {
+      background: #ffc2d1;
+      color: #d6336c;
+    }
+
+    .memory-card.matched {
+      background: #ffe6ec;
+      opacity: 0.8;
+      cursor: default;
+    }
+
+    /* Reasons List */
+    .reason-list {
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .reason-item {
+      background: #fdf2f7;
+      border: 1px solid #f1e1e8;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.8em;
+    }
+
+    .heart {
+      color: #d6336c;
+      font-size: 0.8em;
+    }
+
+    /* Popup */
+    .overlay, .popup { display: none; }
+    .overlay.show, .popup.show { display: block; }
+
+    .overlay {
+      position: fixed;
+      top: 0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+
+    .popup {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      width: 220px;
+      text-align: center;
+      z-index: 20;
+    }
+
+    .popup .title {
+      font-weight: bold;
+      color: #d6336c;
+      margin-bottom: 6px;
+      font-size: 0.9em;
+    }
+
+    .popup .desc {
+      color: #555;
+      font-size: 0.75em;
+      line-height: 1.3;
+    }
+
+    /* Final Message (Fade-in effect) */
+    .final-message {
+      background: #fff0f5;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.7em;
+      color: #333;
+      line-height: 1.4;
+      margin-top: 10px;
+      white-space: pre-line;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 1s ease;
+    }
+    .final-message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Confetti container */
+    #confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+<div class="popup" id="popup">
+  <div class="title" id="popTitle"></div>
+  <div class="desc" id="popDesc"></div>
+</div>
+
+<div class="container">
+  <!-- Slide 1 -->
+  <div class="page active" id="page1">
+    <h1>Hiii 哥哥</h1>
+    <p>i made this just for you!</p>
+    <p>play a little game to unlock your surprises</p>
+    <button class="btn" onclick="goPage('page2')">Start Game →</button>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="page" id="page2">
+    <h2>Match the pairs</h2>
+    <p>Tap two cards to find the matching pairs!</p>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <button class="btn" onclick="goPage('page3')">Skip Game →</button>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="page" id="page3">
+    <h2>Reasons Why I Love You</h2>
+    <p>Tap each heart to reveal one reason.</p>
+    <div class="reason-list">
+      <div class="reason-item" onclick="showReason(0)">
+        <span class="heart">❤️</span> Your dedication
+      </div>
+      <div class="reason-item" onclick="showReason(1)">
+        <span class="heart">❤️</span> Your smile
+      </div>
+      <div class="reason-item" onclick="showReason(2)">
+        <span class="heart">❤️</span> Your beauty
+      </div>
+      <div class="reason-item" onclick="showReason(3)">
+        <span class="heart">❤️</span> Your Humor
+      </div>
+    </div>
+    <button class="btn" onclick="goPage('page4')">Next →</button>
+  </div>
+
+  <!-- Slide 4 (PESAN PERSIS + EFEK) -->
+  <div class="page" id="page4">
+    <h2>Happy Birthday 💖</h2>
+    <div class="final-message" id="finalMsg">
+Happy birthday to the person who owns my heart, even from miles apart.
+I know you’ve been really busy and tired lately, but I want you to know how proud I am of you.
+I wish you happiness and good health every day, and may you always be surrounded by kind and loving people.
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Smooth page transition ---
+  function goPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    setTimeout(() => {
+      const targetPage = document.getElementById(id);
+      targetPage.classList.add('active');
+      
+      // Trigger confetti & fade-in when entering Slide 4
+      if (id === 'page4') {
+        startConfetti();
+        setTimeout(() => {
+          document.getElementById('finalMsg').classList.add('show');
+        }, 300);
+      }
+    }, 150);
+  }
+
+  // --- Game Memory ---
+  const cards = ['❤️','♣️','♦️','❤️','♣️','♦️'];
+  let shuffled = [...cards].sort(() => Math.random() - 0.5);
+  let flipped = [], matched = 0;
+
+  const grid = document.getElementById('memoryGrid');
+  shuffled.forEach(sym => {
+    const c = document.createElement('div');
+    c.classList.add('memory-card');
+    c.dataset.sym = sym;
+    c.textContent = '?';
+    c.onclick = flip;
+    grid.appendChild(c);
+  });
+
+  function flip(e) {
+    const c = e.target;
+    if (flipped.length < 2 && !c.classList.contains('flipped') && !c.classList.contains('matched')) {
+      c.classList.add('flipped');
+      c.textContent = c.dataset.sym;
+      flipped.push(c);
+      if (flipped.length === 2) setTimeout(checkMatch, 600);
+    }
+  }
+
+  function checkMatch() {
+    const [a,b] = flipped;
+    if (a.dataset.sym === b.dataset.sym) {
+      a.classList.add('matched'); b.classList.add('matched'); matched++;
+      if (matched === 3) setTimeout(() => goPage('page3'), 800);
+    } else {
+      a.classList.remove('flipped'); b.classList.remove('flipped'); a.textContent = '?'; b.textContent = '?';
+    }
+    flipped = [];
+  }
+
+  // --- Reasons Popup ---
+  const reasons = [
+    { t: "Your dedication", d: "You never give up, even when things get hard." },
+    { t: "Your smile", d: "Your smile is the sweetest thing I ever had and I love it so much." },
+    { t: "Your beauty", d: "Your soul is the most beautiful thing I’ve ever had." },
+    { t: "Your Humor", d: "You always make me laugh." }
+  ];
+
+  function showReason(i) {
+    const r = reasons[i];
+    document.getElementById('popTitle').innerText = r.t;
+    document.getElementById('popDesc').innerText = r.d;
+    document.getElementById('popup').classList.add('show');
+    document.getElementById('overlay').classList.add('show');
+  }
+
+  function closePopup() {
+    document.getElementById('popup').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  // --- Confetti Effect ---
+  function startConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confetti = [];
+    const colors = ['#d6336c', '#e83e8c', '#ffc2d1', '#ffe6ec'];
+    for (let i = 0; i < 100; i++) {
+      confetti.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 3 + 2,
+        angle: Math.random() * 360,
+        rotation: Math.random() * 360,
+        rotationSpeed: Math.random() * 5 - 2.5
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x + c.w/2, c.y + c.h/2);
+        ctx.rotate(c.rotation * Math.PI / 180);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
+        ctx.restore();
+
+        c.y += c.speed;
+        c.x += Math.sin(c.angle * Math.PI / 180) * 2;
+        c.rotation += c.rotationSpeed;
+
+        if (c.y > canvas.height) {
+          c.y = -c.h;
+          c.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // Stop confetti after 5 seconds
+    setTimeout(() => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }, 5000);
+  }
+</script>
+
+</body>
+</html>
